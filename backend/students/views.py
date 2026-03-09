@@ -139,6 +139,17 @@ class StudentAdminViewSet(viewsets.ModelViewSet):
             )
 
         # Filters
+        full_name = self.request.query_params.get('full_name', None)
+        if full_name:
+            queryset = queryset.filter(full_name__icontains=full_name)
+            
+        mobile = self.request.query_params.get('mobile', None)
+        if mobile:
+            queryset = queryset.filter(mobile__icontains=mobile)
+            
+        cgpa = self.request.query_params.get('cgpa', None)
+        if cgpa:
+            queryset = queryset.filter(academicinfo__cgpa__icontains=cgpa)
         department = self.request.query_params.get('department', None)
         if department:
             queryset = queryset.filter(academicinfo__course__icontains=department)

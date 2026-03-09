@@ -1,6 +1,6 @@
 import React from 'react';
 
-const StudentTable = ({ students, loading, onView, onDelete }) => {
+const StudentTable = ({ students, loading, onView, onDelete, hideStudentInfo = false }) => {
 
     if (loading) {
         return (
@@ -27,9 +27,11 @@ const StudentTable = ({ students, loading, onView, onDelete }) => {
             <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                     <tr>
-                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Student Info
-                        </th>
+                        {!hideStudentInfo && (
+                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Student Info
+                            </th>
+                        )}
                         <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Academic
                         </th>
@@ -47,15 +49,17 @@ const StudentTable = ({ students, loading, onView, onDelete }) => {
                 <tbody className="bg-white divide-y divide-gray-200">
                     {students.map((student) => (
                         <tr key={student.id} className="hover:bg-gray-50 transition-colors">
-                            <td className="px-6 py-4 whitespace-nowrap">
-                                <div className="flex items-center">
-                                    <div className="ml-4">
-                                        <div className="text-sm font-medium text-gray-900">{student.full_name}</div>
-                                        <div className="text-sm text-gray-500">{student.email}</div>
-                                        <div className="text-xs text-gray-400">{student.mobile}</div>
+                            {!hideStudentInfo && (
+                                <td className="px-6 py-4 whitespace-nowrap">
+                                    <div className="flex items-center">
+                                        <div className="ml-4">
+                                            <div className="text-sm font-medium text-gray-900">{student.full_name}</div>
+                                            <div className="text-sm text-gray-500">{student.email}</div>
+                                            <div className="text-xs text-gray-400">{student.mobile}</div>
+                                        </div>
                                     </div>
-                                </div>
-                            </td>
+                                </td>
+                            )}
                             <td className="px-6 py-4 whitespace-nowrap">
                                 <div className="text-sm text-gray-900">{student.academic_info?.course || 'N/A'}</div>
                                 <div className="text-sm text-gray-500">Year: {student.academic_info?.study_year || 'N/A'}</div>
@@ -70,13 +74,13 @@ const StudentTable = ({ students, loading, onView, onDelete }) => {
                             <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                 <button
                                     onClick={() => onView(student)}
-                                    className="text-blue-600 hover:text-blue-900 mr-4"
+                                    className="inline-flex items-center px-3 py-1.5 border border-blue-200 text-xs font-medium rounded text-blue-700 bg-blue-50 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors mr-3"
                                 >
                                     View / Edit
                                 </button>
                                 <button
                                     onClick={() => onDelete(student.id)}
-                                    className="text-red-600 hover:text-red-900"
+                                    className="inline-flex items-center px-3 py-1.5 border border-red-200 text-xs font-medium rounded text-red-700 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
                                 >
                                     Delete
                                 </button>

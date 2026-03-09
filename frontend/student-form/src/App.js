@@ -1,10 +1,10 @@
 // import StudentForm from "./components/StudentForm";
-// import Admin from './components/Adminpanel'
+// // import Admin from './components/Adminpanel'
 // function App() {
 //   return (
 //     <div>
-//       {/* <StudentForm/> */}
-//       <Adminpanel />
+//       <StudentForm/>
+     
 //     </div>
 //   );
 // }
@@ -25,7 +25,12 @@ function App() {
         {/* Admin layout acts as a wrapper */}
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="dashboard" element={<AdminDashboard pageTitle="Dashboard" description="Overview of all student records." />} />
+          <Route path="students" element={<AdminDashboard pageTitle="Students" description="View and manage all enrolled students." />} />
+          <Route path="academic-info" element={<AdminDashboard pageTitle="Academic Information" description="Review students' academic performance and courses." />} />
+          <Route path="student-interest" element={<AdminDashboard pageTitle="Student Interest" description="Track student interests and extracurriculars." />} />
+          <Route path="future-planning" element={<AdminDashboard pageTitle="Future Planning" description="Monitor students' future academic and career plans." />} />
+          <Route path="additional-info" element={<AdminDashboard pageTitle="Additional Information" description="View supplementary student data." />} />
           <Route path="*" element={<div className="p-8 text-center text-gray-500">Page under construction...</div>} />
         </Route>
       </Routes>

@@ -3,18 +3,52 @@ import axios from 'axios';
 
 const StudentFormModal = ({ student, onClose }) => {
     const [isEditing, setIsEditing] = useState(false);
+    
+    // Expand formData to include all the nested information required by the backend serializer
     const [formData, setFormData] = useState({
         full_name: student?.full_name || '',
         father_name: student?.father_name || '',
         email: student?.email || '',
         mobile: student?.mobile || '',
+        academic_info: {
+            college_code: student?.academic_info?.college_code || '',
+            course: student?.academic_info?.course || '',
+            academic_year: student?.academic_info?.academic_year || '',
+            study_year: student?.academic_info?.study_year || '',
+            cgpa: student?.academic_info?.cgpa || '',
+        },
+        future_plan: {
+            plan_after_graduation: student?.future_plan?.plan_after_graduation || '',
+            career_goal: student?.future_plan?.career_goal || '',
+            abroad_interest: student?.future_plan?.abroad_interest || 'No',
+            preferred_country: student?.future_plan?.preferred_country || '',
+        },
+        additional_info: {
+            internship_completed: student?.additional_info?.internship_completed || 'No',
+            internship_interest: student?.additional_info?.internship_interest || 'No',
+            certification: student?.additional_info?.certification || '',
+        }
     });
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
     const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setFormData({ ...formData, [name]: value });
+        const { name, value, type, checked } = e.target;
+        const finalValue = type === 'checkbox' ? (checked ? 'Yes' : 'No') : value;
+        setFormData({ ...formData, [name]: finalValue });
+    };
+
+    const handleNestedInputChange = (section, e) => {
+        const { name, value, type, checked } = e.target;
+        const finalValue = type === 'checkbox' ? (checked ? 'Yes' : 'No') : value;
+        setFormData({
+            ...formData,
+            [section]: {
+                ...formData[section],
+                [name]: finalValue
+            }
+        });
     };
 
     const handleSave = async () => {
@@ -101,30 +135,121 @@ const StudentFormModal = ({ student, onClose }) => {
                                     {/* Academic Info */}
                                     <h4 className="text-md font-semibold text-gray-700 mt-6 mb-2">Academic Information</h4>
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-md">
-                                        <div><span className="block text-xs text-gray-500">College Code</span><span className="text-sm">{student.academic_info?.college_code || 'N/A'}</span></div>
-                                        <div><span className="block text-xs text-gray-500">Course</span><span className="text-sm">{student.academic_info?.course || 'N/A'}</span></div>
-                                        <div><span className="block text-xs text-gray-500">Academic Year</span><span className="text-sm">{student.academic_info?.academic_year || 'N/A'}</span></div>
-                                        <div><span className="block text-xs text-gray-500">Study Year</span><span className="text-sm">{student.academic_info?.study_year || 'N/A'}</span></div>
-                                        <div><span className="block text-xs text-gray-500">CGPA/Percentage</span><span className="text-sm font-bold text-green-600">{student.academic_info?.cgpa || 'N/A'}</span></div>
+                                        <div>
+                                            <span className="block text-xs text-gray-500">College Code</span>
+                                            {isEditing ? (
+                                                <input type="text" name="college_code" value={formData.academic_info.college_code} onChange={(e) => handleNestedInputChange('academic_info', e)} className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" />
+                                            ) : (
+                                                <span className="text-sm text-gray-900">{student.academic_info?.college_code || 'N/A'}</span>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <span className="block text-xs text-gray-500">Course</span>
+                                            {isEditing ? (
+                                                <input type="text" name="course" value={formData.academic_info.course} onChange={(e) => handleNestedInputChange('academic_info', e)} className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" />
+                                            ) : (
+                                                <span className="text-sm text-gray-900">{student.academic_info?.course || 'N/A'}</span>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <span className="block text-xs text-gray-500">Academic Year</span>
+                                            {isEditing ? (
+                                                <input type="text" name="academic_year" value={formData.academic_info.academic_year} onChange={(e) => handleNestedInputChange('academic_info', e)} className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" />
+                                            ) : (
+                                                <span className="text-sm text-gray-900">{student.academic_info?.academic_year || 'N/A'}</span>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <span className="block text-xs text-gray-500">Study Year</span>
+                                            {isEditing ? (
+                                                <input type="text" name="study_year" value={formData.academic_info.study_year} onChange={(e) => handleNestedInputChange('academic_info', e)} className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" />
+                                            ) : (
+                                                <span className="text-sm text-gray-900">{student.academic_info?.study_year || 'N/A'}</span>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <span className="block text-xs text-gray-500">CGPA/Percentage</span>
+                                            {isEditing ? (
+                                                <input type="text" name="cgpa" value={formData.academic_info.cgpa} onChange={(e) => handleNestedInputChange('academic_info', e)} className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm font-bold text-green-600" />
+                                            ) : (
+                                                <span className="text-sm font-bold text-green-600">{student.academic_info?.cgpa || 'N/A'}</span>
+                                            )}
+                                        </div>
                                     </div>
 
                                     {/* Future Plan */}
                                     <h4 className="text-md font-semibold text-gray-700 mt-6 mb-2">Future Plan & Goals</h4>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-md">
-                                        <div><span className="block text-xs text-gray-500">Plan After Graduation</span><span className="text-sm">{student.future_plan?.plan_after_graduation || 'N/A'}</span></div>
-                                        <div><span className="block text-xs text-gray-500">Career Goal</span><span className="text-sm">{student.future_plan?.career_goal || 'N/A'}</span></div>
-                                        <div><span className="block text-xs text-gray-500">Abroad Interest</span><span className="text-sm">{student.future_plan?.abroad_interest || 'N/A'}</span></div>
-                                        {student.future_plan?.preferred_country && (
-                                            <div><span className="block text-xs text-gray-500">Preferred Country</span><span className="text-sm">{student.future_plan?.preferred_country}</span></div>
-                                        )}
+                                        <div>
+                                            <span className="block text-xs text-gray-500">Plan After Graduation</span>
+                                            {isEditing ? (
+                                                <input type="text" name="plan_after_graduation" value={formData.future_plan.plan_after_graduation} onChange={(e) => handleNestedInputChange('future_plan', e)} className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" />
+                                            ) : (
+                                                <span className="text-sm text-gray-900">{student.future_plan?.plan_after_graduation || 'N/A'}</span>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <span className="block text-xs text-gray-500">Career Goal</span>
+                                            {isEditing ? (
+                                                <input type="text" name="career_goal" value={formData.future_plan.career_goal} onChange={(e) => handleNestedInputChange('future_plan', e)} className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" />
+                                            ) : (
+                                                <span className="text-sm text-gray-900">{student.future_plan?.career_goal || 'N/A'}</span>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <span className="block text-xs text-gray-500">Abroad Interest</span>
+                                            {isEditing ? (
+                                                <div className="mt-2 flex items-center">
+                                                    <input type="checkbox" name="abroad_interest" checked={formData.future_plan.abroad_interest === 'Yes'} onChange={(e) => handleNestedInputChange('future_plan', e)} className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" />
+                                                    <span className="ml-2 text-sm text-gray-700">Yes</span>
+                                                </div>
+                                            ) : (
+                                                <span className="text-sm text-gray-900">{student.future_plan?.abroad_interest || 'N/A'}</span>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <span className="block text-xs text-gray-500">Preferred Country</span>
+                                            {isEditing ? (
+                                                <input type="text" name="preferred_country" value={formData.future_plan.preferred_country} onChange={(e) => handleNestedInputChange('future_plan', e)} className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" />
+                                            ) : (
+                                                <span className="text-sm text-gray-900">{student.future_plan?.preferred_country || 'N/A'}</span>
+                                            )}
+                                        </div>
                                     </div>
 
                                     {/* Additional Info */}
                                     <h4 className="text-md font-semibold text-gray-700 mt-6 mb-2">Experience & Certifications</h4>
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-md">
-                                        <div><span className="block text-xs text-gray-500">Internship Completed</span><span className="text-sm">{student.additional_info?.internship_completed || 'N/A'}</span></div>
-                                        <div><span className="block text-xs text-gray-500">Internship Interest</span><span className="text-sm">{student.additional_info?.internship_interest || 'N/A'}</span></div>
-                                        <div><span className="block text-xs text-gray-500">Certifications</span><span className="text-sm">{student.additional_info?.certification || 'N/A'}</span></div>
+                                        <div>
+                                            <span className="block text-xs text-gray-500">Internship Completed</span>
+                                            {isEditing ? (
+                                                <div className="mt-2 flex items-center">
+                                                    <input type="checkbox" name="internship_completed" checked={formData.additional_info.internship_completed === 'Yes'} onChange={(e) => handleNestedInputChange('additional_info', e)} className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" />
+                                                    <span className="ml-2 text-sm text-gray-700">Yes</span>
+                                                </div>
+                                            ) : (
+                                                <span className="text-sm text-gray-900">{student.additional_info?.internship_completed || 'N/A'}</span>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <span className="block text-xs text-gray-500">Internship Interest</span>
+                                            {isEditing ? (
+                                                <div className="mt-2 flex items-center">
+                                                    <input type="checkbox" name="internship_interest" checked={formData.additional_info.internship_interest === 'Yes'} onChange={(e) => handleNestedInputChange('additional_info', e)} className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" />
+                                                    <span className="ml-2 text-sm text-gray-700">Yes</span>
+                                                </div>
+                                            ) : (
+                                                <span className="text-sm text-gray-900">{student.additional_info?.internship_interest || 'N/A'}</span>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <span className="block text-xs text-gray-500">Certifications</span>
+                                            {isEditing ? (
+                                                <input type="text" name="certification" value={formData.additional_info.certification} onChange={(e) => handleNestedInputChange('additional_info', e)} className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" />
+                                            ) : (
+                                                <span className="text-sm text-gray-900">{student.additional_info?.certification || 'N/A'}</span>
+                                            )}
+                                        </div>
                                     </div>
 
                                 </div>
